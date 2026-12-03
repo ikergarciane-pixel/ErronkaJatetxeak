@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
-import { JatetxeZerrenda } from './pages/jatetxe-zerrenda/jatetxe-zerrenda';
+import { RouterLink, RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [JatetxeZerrenda],
+  imports: [RouterLink, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
