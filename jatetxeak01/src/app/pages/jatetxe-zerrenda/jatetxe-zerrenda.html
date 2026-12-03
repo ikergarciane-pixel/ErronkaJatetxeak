@@ -6,7 +6,7 @@
   <div class="row mb-3">
 
     <!-- Testu bidezko bilaketa -->
-    <div class="col-md-6 mb-3">
+    <div class="col-md-4 mb-3">
 
       <label for="herriaBilatu" class="form-label">
         Bilatu herriaren arabera
@@ -32,8 +32,32 @@
 
     </div>
 
+    <!-- Lurraldeen select-a -->
+    <div class="col-md-4 mb-3">
+
+      <label for="lurraldeaSelect" class="form-label">
+        Aukeratu lurraldea
+      </label>
+
+      <select
+        id="lurraldeaSelect"
+        class="form-select"
+        #lurraldeaSelect
+        (change)="lurraldeaAukeratu(lurraldeaSelect.value)"
+      >
+        <option value="">Lurralde guztiak</option>
+
+        @for (lurraldea of lurraldeak(); track lurraldea) {
+          <option [value]="lurraldea">
+            {{ lurraldea }}
+          </option>
+        }
+      </select>
+
+    </div>
+
     <!-- Herrien select-a -->
-    <div class="col-md-6 mb-3">
+    <div class="col-md-4 mb-3">
 
       <label for="herriaSelect" class="form-label">
         Aukeratu herria
@@ -42,6 +66,7 @@
       <select
         id="herriaSelect"
         class="form-select"
+        [value]="herriHautatua()"
         #herriaSelect
         (change)="herriaAukeratu(herriaSelect.value)"
       >
