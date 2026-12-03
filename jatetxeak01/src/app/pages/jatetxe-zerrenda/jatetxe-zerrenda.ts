@@ -1,11 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { NgxPaginationModule } from 'ngx-pagination';
+
 import { Jatetxeak } from '../../services/jatetxeak';
 import { Jatetxea } from '../../interfaces/jatetxea';
-import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-jatetxe-zerrenda',
-  imports: [RouterLink],
+  imports: [RouterLink, NgxPaginationModule],
   templateUrl: './jatetxe-zerrenda.html',
   styleUrl: './jatetxe-zerrenda.css'
 })
@@ -13,13 +15,16 @@ export class JatetxeZerrenda {
 
   private jatetxeakZerbitzua = inject(Jatetxeak);
 
-  // JSON Server-etik jasotako jatetxe guztiak
+  // Jatetxe guztiak
   jatetxeak = signal<Jatetxea[]>([]);
 
-  // Erabiltzaileak bilatutako testua
+  // Bilaketa-testua
   bilaketa = signal('');
 
-  // Bilaketa aplikatu ondoren erakutsiko diren jatetxeak
+  // Uneko orria
+  unekoOrria = signal(1);
+
+  // Jatetxe iragaziak
   jatetxeFiltratuak = computed(() => {
     const testua = this.bilaketa().toLowerCase().trim();
 
@@ -44,6 +49,9 @@ export class JatetxeZerrenda {
 
   bilatu(testua: string): void {
     this.bilaketa.set(testua);
+
+    // Bilaketa berri batean lehen orrira itzuli
+    this.unekoOrria.set(1);
   }
 
 }

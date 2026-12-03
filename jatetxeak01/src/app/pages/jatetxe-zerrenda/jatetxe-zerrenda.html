@@ -31,7 +31,7 @@
     </div>
   </div>
 
-  <!-- Jatetxeen kopurua -->
+  <!-- Iragazitako jatetxeen kopurua -->
   <p>
     <strong>Jatetxe kopurua:</strong>
     {{ jatetxeFiltratuak().length }}
@@ -52,7 +52,16 @@
       </thead>
 
       <tbody>
-        @for (jatetxea of jatetxeFiltratuak(); track jatetxea.id) {
+        @for (
+          jatetxea of (
+            jatetxeFiltratuak()
+              | paginate: {
+                  itemsPerPage: 10,
+                  currentPage: unekoOrria()
+                }
+          );
+          track jatetxea.id
+        ) {
           <tr>
 
             <td>
@@ -89,5 +98,13 @@
     </table>
 
   </div>
+
+  <!-- Orrien kontrola -->
+  <pagination-controls
+    (pageChange)="unekoOrria.set($event)"
+    previousLabel="Aurrekoa"
+    nextLabel="Hurrengoa"
+  >
+  </pagination-controls>
 
 </div>
