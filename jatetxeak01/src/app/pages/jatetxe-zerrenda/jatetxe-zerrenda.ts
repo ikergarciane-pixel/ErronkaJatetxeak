@@ -18,19 +18,51 @@ export class JatetxeZerrenda {
   // Jatetxe guztiak
   jatetxeak = signal<Jatetxea[]>([]);
 
-  // Bilaketa-testua
+  // Testu bidezko bilaketa
   bilaketa = signal('');
+
+  // Select-ean aukeratutako herria
+  herriHautatua = signal('');
 
   // Uneko orria
   unekoOrria = signal(1);
 
-  // Jatetxe iragaziak
+  // Herrien zerrenda: errepikapenik gabe eta ordenatuta
+  herriak = computed(() => {
+    const herriMap = new Map<string, string>();
+
+    for (const jatetxea of this.jatetxeak()) {
+      const herria = (jatetxea.municipality ?? '').trim();
+
+      if (herria !== '') {
+        const gakoa = herria.toLocaleLowerCase('eu');
+
+        if (!herriMap.has(gakoa)) {
+          herriMap.set(gakoa, herria);
+        }
+      }
+    }
+
+    return Array.from(herriMap.values())
+      .sort((a, b) => a.localeCompare(b, 'eu'));
+  });
+
+  // Iragazkiak aplikatu ondoren erakutsiko diren jatetxeak
   jatetxeFiltratuak = computed(() => {
     const testua = this.bilaketa().toLowerCase().trim();
+    const herriHautatua = this.herriHautatua().toLocaleLowerCase('eu');
 
-    return this.jatetxeak().filter(jatetxea =>
-      (jatetxea.municipality ?? '').toLowerCase().includes(testua)
-    );
+    return this.jatetxeak().filter(jatetxea => {
+      const herria = (jatetxea.municipality ?? '').trim();
+
+      const testuaBetetzenDu = herria.toLowerCase().includes(testua);
+
+      const herriaBetetzenDu =
+        herriHautatua === '' ||
+        herria.toLocaleLowerCase('eu') === herriHautatua;
+
+      return testuaBetetzenDu && herriaBetetzenDu;
+    });
   });
 
   constructor() {
@@ -50,7 +82,14 @@ export class JatetxeZerrenda {
   bilatu(testua: string): void {
     this.bilaketa.set(testua);
 
-    // Bilaketa berri batean lehen orrira itzuli
+    // Iragazkia aldatzean, lehen orrira itzuli
+    this.unekoOrria.set(1);
+  }
+
+  herriaAukeratu(herria: string): void {
+    this.herriHautatua.set(herria);
+
+    // Herria aldatzean, lehen orrira itzuli
     this.unekoOrria.set(1);
   }
 

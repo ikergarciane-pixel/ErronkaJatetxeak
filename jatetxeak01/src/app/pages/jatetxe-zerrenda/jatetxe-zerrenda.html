@@ -2,33 +2,60 @@
 
   <h1 class="mb-4">Euskadiko jatetxeak</h1>
 
-  <!-- Bilatzailea -->
+  <!-- Iragazkiak -->
   <div class="row mb-3">
-    <div class="col-md-6">
 
-      <label for="herria" class="form-label">
+    <!-- Testu bidezko bilaketa -->
+    <div class="col-md-6 mb-3">
+
+      <label for="herriaBilatu" class="form-label">
         Bilatu herriaren arabera
       </label>
 
       <div class="input-group">
         <input
           type="text"
-          id="herria"
+          id="herriaBilatu"
           class="form-control"
           placeholder="Idatzi herria"
-          #herria
+          #herriaBilatu
         >
 
         <button
           type="button"
           class="btn btn-primary"
-          (click)="bilatu(herria.value)"
+          (click)="bilatu(herriaBilatu.value)"
         >
           Bilatu
         </button>
       </div>
 
     </div>
+
+    <!-- Herrien select-a -->
+    <div class="col-md-6 mb-3">
+
+      <label for="herriaSelect" class="form-label">
+        Aukeratu herria
+      </label>
+
+      <select
+        id="herriaSelect"
+        class="form-select"
+        #herriaSelect
+        (change)="herriaAukeratu(herriaSelect.value)"
+      >
+        <option value="">Herri guztiak</option>
+
+        @for (herria of herriak(); track herria) {
+          <option [value]="herria">
+            {{ herria }}
+          </option>
+        }
+      </select>
+
+    </div>
+
   </div>
 
   <!-- Iragazitako jatetxeen kopurua -->
