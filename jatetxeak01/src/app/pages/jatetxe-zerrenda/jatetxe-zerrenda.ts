@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { NgxPaginationModule } from 'ngx-pagination';
 
 import { Jatetxeak } from '../../services/jatetxeak';
@@ -14,6 +14,7 @@ import { Jatetxea } from '../../interfaces/jatetxea';
 export class JatetxeZerrenda {
 
   private jatetxeakZerbitzua = inject(Jatetxeak);
+  private router = inject(Router);
 
   // Jatetxe guztiak
   jatetxeak = signal<Jatetxea[]>([]);
@@ -25,6 +26,9 @@ export class JatetxeZerrenda {
 
   // Uneko orria
   unekoOrria = signal(1);
+
+  // Ausazko jatetxerik aukeratu ezin denean erakusteko mezua
+  ausazkoMezua = signal('');
 
   constructor() {
     this.jatetxeakZerbitzua.guztiak().subscribe({
@@ -101,7 +105,7 @@ export class JatetxeZerrenda {
       .sort((a, b) => a.localeCompare(b, 'eu'));
   });
 
-  // Hiru iragazkiak aplikatu
+  // Taulako hiru iragazkiak aplikatu
   jatetxeFiltratuak = computed(() => {
     const testua = this.bilaketa().toLowerCase().trim();
     const lurraldea = this.lurraldeHautatua();
@@ -133,16 +137,17 @@ export class JatetxeZerrenda {
 
   bilatu(testua: string): void {
     this.bilaketa.set(testua);
-
-    // Iragazkia aldatzean lehen orrira itzuli
     this.unekoOrria.set(1);
   }
 
   lurraldeaAukeratu(lurraldea: string): void {
     this.lurraldeHautatua.set(lurraldea);
 
-    // Aurreko lurraldeko herria kendu
+    // Lurraldea aldatzean aurreko herria hustu
     this.herriHautatua.set('');
+
+    // Mezu zaharra kendu
+    this.ausazkoMezua.set('');
 
     // Lehen orrira itzuli
     this.unekoOrria.set(1);
@@ -150,9 +155,40 @@ export class JatetxeZerrenda {
 
   herriaAukeratu(herria: string): void {
     this.herriHautatua.set(herria);
-
-    // Lehen orrira itzuli
     this.unekoOrria.set(1);
+  }
+
+  ausazkoJatetxea(): void {
+    const lurraldea = this.lurraldeHautatua();
+
+    // Lurraldea aukeratuta badago, bertako jatetxeak bakarrik.
+    // Bestela, jatetxe guztiak.
+    const aukerak = this.jatetxeak().filter(jatetxea => {
+      const jatetxearenLurraldea = this.normalizatuLurraldea(
+        jatetxea.territory ?? ''
+      );
+
+      return lurraldea === '' || jatetxearenLurraldea === lurraldea;
+    });
+
+    // Ezin da ausazko elementurik aukeratu zerrenda hutsik badago.
+    if (aukerak.length === 0) {
+      this.ausazkoMezua.set('Ez dago jatetxerik aukeratzeko.');
+      return;
+    }
+
+    this.ausazkoMezua.set('');
+
+    const ausazkoIndizea = Math.floor(
+      Math.random() * aukerak.length
+    );
+
+    const aukeratutakoJatetxea = aukerak[ausazkoIndizea];
+
+    this.router.navigate([
+      '/xehetasuna',
+      aukeratutakoJatetxea.id
+    ]);
   }
 
 }
