@@ -37,6 +37,17 @@
           {{ jatetxea.phone || '-' }}
         </p>
 
+        <!-- Webgunea badago bakarrik erakutsi -->
+        @if (jatetxea.web?.trim(); as webgunea) {
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="irekiWebgunea(webgunea)"
+          >
+            Ireki webgunea
+          </button>
+        }
+
       </div>
     </div>
 

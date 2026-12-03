@@ -15,10 +15,13 @@ export class JatetxeXehetasuna {
   private route = inject(ActivatedRoute);
   private jatetxeakZerbitzua = inject(Jatetxeak);
 
+  // URLko IDa
   id = this.route.snapshot.paramMap.get('id') ?? '';
 
+  // Jatetxearen datuak
   jatetxea = signal<Jatetxea | undefined>(undefined);
 
+  // Karga- eta errore-egoerak
   kargatzen = signal(true);
   errorea = signal(false);
 
@@ -35,6 +38,11 @@ export class JatetxeXehetasuna {
         this.kargatzen.set(false);
       }
     });
+  }
+
+  // Webgunea fitxa berri batean ireki
+  irekiWebgunea(url: string): void {
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 
 }
